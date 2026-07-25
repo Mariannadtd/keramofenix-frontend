@@ -2,6 +2,7 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  SITE_IMAGE,
   SITE_URL,
   categoryPaths,
   loadFeedProducts,
@@ -58,6 +59,7 @@ function setCanonical(html, url) {
 }
 
 function withSeo(html, seo, fallbackHtml, extraHead = "") {
+  const previewImage = seo.ogImage || seo.image || SITE_IMAGE;
   let next = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(seo.title)}</title>`);
   next = setMetaName(next, "description", seo.description);
   next = setMetaName(next, "robots", "index, follow");
@@ -67,7 +69,16 @@ function withSeo(html, seo, fallbackHtml, extraHead = "") {
   next = setMetaProperty(next, "og:title", seo.title);
   next = setMetaProperty(next, "og:description", seo.description);
   next = setMetaProperty(next, "og:url", seo.canonical);
-  if (seo.image) next = setMetaProperty(next, "og:image", seo.image);
+  next = setMetaProperty(next, "og:image", previewImage);
+  next = setMetaProperty(next, "og:image:secure_url", previewImage);
+  next = setMetaProperty(next, "og:image:width", "1200");
+  next = setMetaProperty(next, "og:image:height", "630");
+  next = setMetaProperty(next, "og:image:alt", seo.imageAlt || seo.title);
+  next = setMetaName(next, "twitter:card", "summary_large_image");
+  next = setMetaName(next, "twitter:title", seo.title);
+  next = setMetaName(next, "twitter:description", seo.description);
+  next = setMetaName(next, "twitter:image", previewImage);
+  next = setMetaName(next, "twitter:image:alt", seo.imageAlt || seo.title);
   if (extraHead) next = next.replace("</head>", `    ${extraHead}\n  </head>`);
   if (fallbackHtml) next = next.replace('<div id="app"></div>', `<div id="app">${fallbackHtml}</div>`);
   return next;

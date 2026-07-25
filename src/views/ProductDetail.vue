@@ -7,8 +7,13 @@ import { useCartStore } from "../stores/cart";
 import Button from "../components/UI/Button.vue";
 import ProductAttributes from "../components/ProductAttributes.vue";
 import Badge from "../components/UI/Badge.vue";
-import { productPreviewUrl, thumbnailUrl } from "../lib/images";
 import {
+  openGraphImageUrl,
+  productPreviewUrl,
+  thumbnailUrl,
+} from "../lib/images";
+import {
+  SITE_IMAGE,
   SITE_NAME,
   SITE_PHONE,
   SITE_URL,
@@ -90,7 +95,9 @@ function updateProductSeo() {
   const title = `${name} — ${SITE_NAME}`;
   const description = productDescription();
   const canonical = productCanonical();
-  const image = images.value[0] ? toAbsoluteUrl(images.value[0]) : "";
+  const image = images.value[0]
+    ? toAbsoluteUrl(openGraphImageUrl(images.value[0]))
+    : SITE_IMAGE;
   const category =
     categoryMeta[product.value.category] || categoryMeta.interiors;
 
@@ -101,7 +108,14 @@ function updateProductSeo() {
   setProperty("og:title", title);
   setProperty("og:description", description);
   setProperty("og:url", canonical);
-  if (image) setProperty("og:image", image);
+  setProperty("og:image", image);
+  setProperty("og:image:secure_url", image);
+  setProperty("og:image:alt", title);
+  setMeta("twitter:card", "summary_large_image");
+  setMeta("twitter:title", title);
+  setMeta("twitter:description", description);
+  setMeta("twitter:image", image);
+  setMeta("twitter:image:alt", title);
 
   setJsonLd("product-jsonld", {
     "@context": "https://schema.org",

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import {
   SITE_DESCRIPTION,
+  SITE_IMAGE,
   SITE_NAME,
   SITE_URL,
   removeJsonLd,
@@ -264,6 +265,22 @@ router.afterEach((to) => {
   setProperty("og:title", title);
   setProperty("og:description", description);
   setProperty("og:url", canonical);
+  setProperty("og:image", SITE_IMAGE);
+  setProperty("og:image:secure_url", SITE_IMAGE);
+  setProperty("og:image:width", "1200");
+  setProperty("og:image:height", "630");
+  setProperty(
+    "og:image:alt",
+    "КерамоФеникс: двери, керамогранит и напольные покрытия в Сочи",
+  );
+  setMeta("twitter:card", "summary_large_image");
+  setMeta("twitter:title", title);
+  setMeta("twitter:description", description);
+  setMeta("twitter:image", SITE_IMAGE);
+  setMeta(
+    "twitter:image:alt",
+    "КерамоФеникс: двери, керамогранит и напольные покрытия в Сочи",
+  );
 
   if (to.name !== "product-detail") {
     removeJsonLd("product-jsonld");

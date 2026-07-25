@@ -5,6 +5,7 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "../src/firebase.js";
 
 export const SITE_URL = "https://keramofenix.ru";
+export const SITE_IMAGE = `${SITE_URL}/og-image.png`;
 export const SHOP_NAME = "КерамоФеникс";
 
 export const categoryMeta = {
@@ -200,6 +201,25 @@ export function toAbsoluteUrl(value = "") {
   return `${SITE_URL}${value.startsWith("/") ? value : `/${value}`}`;
 }
 
+const CLOUDINARY_UPLOAD_SEGMENT = "/image/upload/";
+
+function hasCloudinaryTransform(pathAfterUpload = "") {
+  const firstSegment = pathAfterUpload.split("/")[0] || "";
+  return firstSegment.includes(",") || /^[a-z]_[^/]+/.test(firstSegment);
+}
+
+export function openGraphImageUrl(src = "") {
+  const url = toAbsoluteUrl(src);
+  const uploadIndex = url.indexOf(CLOUDINARY_UPLOAD_SEGMENT);
+  if (uploadIndex === -1) return url;
+
+  const pathStart = uploadIndex + CLOUDINARY_UPLOAD_SEGMENT.length;
+  const pathAfterUpload = url.slice(pathStart);
+  if (!pathAfterUpload || hasCloudinaryTransform(pathAfterUpload)) return url;
+
+  return `${url.slice(0, pathStart)}f_auto,q_auto,c_pad,b_white,w_1200,h_630/${pathAfterUpload}`;
+}
+
 export function normalizeText(value = "") {
   return String(value)
     .trim()
@@ -254,12 +274,14 @@ export function productSeo(product) {
     300,
   );
   const images = Array.isArray(product.images) ? product.images : [];
+  const image = images[0] ? toAbsoluteUrl(images[0]) : "";
 
   return {
     title: `${name} — ${SHOP_NAME}`,
     description,
     canonical: productCanonical(product),
-    image: images[0] ? toAbsoluteUrl(images[0]) : "",
+    image,
+    ogImage: image ? openGraphImageUrl(image) : SITE_IMAGE,
     categoryName: category.name,
     categoryPath: categoryPaths[key] || "/floors",
     name,

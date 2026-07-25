@@ -1,4 +1,5 @@
 export const SITE_URL = "https://keramofenix.ru";
+export const SITE_IMAGE = `${SITE_URL}/og-image.png`;
 export const SITE_NAME = "КерамоФеникс";
 export const SITE_PHONE = "+7 988 406-88-87";
 export const SITE_DESCRIPTION =
