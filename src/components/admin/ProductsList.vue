@@ -152,6 +152,12 @@ const editFormField = computed(() =>
 );
 const editFieldsRest = computed(() => {
   const list = editBaseFields.value.filter((f) => f.key !== "form");
+  if (
+    editForm.category === "floors" &&
+    editForm.form === "инженерная доска"
+  ) {
+    return [];
+  }
   const fittingsHidden = new Set([
     "color",
     "material",

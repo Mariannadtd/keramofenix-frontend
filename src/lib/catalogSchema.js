@@ -45,7 +45,12 @@ export const colorOptions = [
   "медь",
 ];
 
-export const floorFormOptions = ["ламинат", "кварцвинил", "керамогранит"];
+export const floorFormOptions = [
+  "ламинат",
+  "кварцвинил",
+  "керамогранит",
+  "инженерная доска",
+];
 
 export const categoryFields = {
   interiors: [
@@ -218,6 +223,154 @@ const quartzVinylFloorFields = [
 
 const porcelainStonewareFloorFields = [];
 
+export const engineeredBoardFloorFields = [
+  {
+    key: "engineeredPattern",
+    label: "Тип рисунка",
+    type: "select",
+    options: [
+      "Однополосный",
+      "Двухполосный",
+      "Трёхполосный",
+      "Английская ёлка",
+      "Французская ёлка",
+      "Модульный (художественный)",
+    ],
+  },
+  {
+    key: "woodSpecies",
+    label: "Порода дерева",
+    type: "select",
+    options: [
+      "Дуб",
+      "Клён",
+      "Американский орех",
+      "Гикори",
+      "Ясень",
+      "Бук",
+      "Берёза",
+      "Лиственница",
+      "Вишня",
+      "Тик",
+      "Мербау",
+      "Венге",
+      "Сапеле",
+      "Акация",
+    ],
+  },
+  {
+    key: "engineeredSurface",
+    label: "Поверхность",
+    type: "select",
+    options: [
+      "Гладкая",
+      "Брашированная",
+      "Глубокобрашированная",
+      "Состаренная",
+      "Строганая",
+      "Пилёная",
+      "Рельефная",
+    ],
+  },
+  {
+    key: "engineeredCover",
+    label: "Покрытие",
+    type: "select",
+    options: [
+      "Лак",
+      "УФ-лак",
+      "Масло",
+      "УФ-масло",
+      "Масло-воск",
+      "Без покрытия",
+    ],
+  },
+  {
+    key: "sorting",
+    label: "Сортировка",
+    type: "select",
+    options: [
+      "Селект",
+      "Натур",
+      "Рустик",
+      "Кантри",
+      "Прайм",
+      "Экстра",
+      "Смешанная",
+      "AB",
+      "ABC",
+      "ABCD",
+      "CD",
+    ],
+  },
+  {
+    key: "connectionType",
+    label: "Тип соединения",
+    type: "select",
+    options: ["Шип-паз", "Замок"],
+  },
+  {
+    key: "engineeredType",
+    label: "Тип",
+    type: "select",
+    options: ["Планка", "Модуль", "Плитка"],
+  },
+  {
+    key: "design",
+    label: "Дизайн",
+    type: "select",
+    options: ["Под дерево", "Художественный", "Геометрический"],
+  },
+  { key: "engineeredSize", label: "Размер (мм)", type: "text" },
+  { key: "engineeredThickness", label: "Толщина (мм)", type: "text" },
+  {
+    key: "gloss",
+    label: "Блеск",
+    type: "select",
+    options: [
+      "Ультраматовый",
+      "Матовый",
+      "Полуматовый",
+      "Полуглянцевый",
+      "Глянцевый",
+    ],
+  },
+  { key: "wearLayer", label: "Полезный слой (мм)", type: "text" },
+  {
+    key: "bevel",
+    label: "Наличие фаски",
+    type: "select",
+    options: [
+      "Без фаски",
+      "Двухсторонняя (2V)",
+      "Четырёхсторонняя (4V)",
+    ],
+  },
+  {
+    key: "squareMetersPerPack",
+    label: "Кол-во метров в упаковке",
+    type: "text",
+  },
+  {
+    key: "fireSafety",
+    label: "Пожаробезопасность",
+    type: "select",
+    options: ["КМ2", "КМ3", "КМ4", "КМ5"],
+  },
+  {
+    key: "engineeredWarmFloor",
+    label: "Для тёплого пола",
+    type: "select",
+    options: ["Да", "Нет"],
+  },
+  {
+    key: "antifungalProtection",
+    label: "Защита от грибка",
+    type: "select",
+    options: ["Да", "Нет"],
+  },
+];
+
 export const floorFormFields = {
   ламинат: laminateFloorFields,
   кварцвинил: quartzVinylFloorFields,
@@ -225,6 +378,7 @@ export const floorFormFields = {
   "кварц-винил": quartzVinylFloorFields,
   керамогранит: porcelainStonewareFloorFields,
   "керамический гранит": porcelainStonewareFloorFields,
+  "инженерная доска": engineeredBoardFloorFields,
 };
 
 export const fittingsFieldsBySubtype = {

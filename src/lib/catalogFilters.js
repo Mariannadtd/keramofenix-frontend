@@ -111,3 +111,12 @@ export function hasActiveFilters(filters, normalize = normalizeText) {
     Array.isArray(value) ? value.length > 0 : !!normalize(value)
   );
 }
+
+export function shouldLoadMoreForEmptyResult({
+  hasMore,
+  loading,
+  loadingMore,
+  visibleCount,
+}) {
+  return hasMore && !loading && !loadingMore && visibleCount === 0;
+}

@@ -13,11 +13,15 @@ import {
   applySearch,
   applySingleValueFilters,
   normalizeFloorText,
+  shouldLoadMoreForEmptyResult,
   showroomAvailabilityFilter,
   sortByPrice,
   sortFilter,
 } from "../lib/catalogFilters";
-import { floorFormOptions } from "../lib/catalogSchema";
+import {
+  categoryFields,
+  floorFormFields,
+} from "../lib/catalogSchema";
 
 const props = defineProps({
   title: { type: String, default: "Напольные покрытия" },
@@ -26,102 +30,41 @@ const props = defineProps({
   seoParagraphs: { type: Array, default: () => [] },
 });
 
+const isSelectableFilter = (field) =>
+  field?.type === "select" || field?.type === "multiselect";
+const isEngineeredBoard = (value) =>
+  normalizeFloorText(value) === "инженерная доска";
+
+const floorCategoryFields = categoryFields.floors || [];
+const formFilter = floorCategoryFields.find((field) => field.key === "form");
+const commonFloorFilters = floorCategoryFields.filter(
+  (field) => field.key !== "form" && isSelectableFilter(field)
+);
+
+function filtersForForm(form) {
+  const subtypeFilters = (floorFormFields[form] || []).filter(
+    isSelectableFilter
+  );
+  return isEngineeredBoard(form)
+    ? subtypeFilters
+    : [...commonFloorFilters, ...subtypeFilters];
+}
+
+const allSelectableFloorFields = [
+  ...floorCategoryFields,
+  ...Object.values(floorFormFields).flat(),
+].filter(isSelectableFilter);
+
 const defaultFilters = () => ({
   sort: "",
   isExhibit: "",
-  form: "",
-  structure: "",
-  class: "",
-  type: "",
-  moistureresistance: "",
-  substrate: "",
-  installation: "",
-  format: "",
-  surface: [],
+  ...Object.fromEntries(
+    allSelectableFloorFields.map((field) => [
+      field.key,
+      field.type === "multiselect" ? [] : "",
+    ])
+  ),
 });
-
-const isLaminate = (value) => normalizeFloorText(value) === "ламинат";
-const isQuartzVinyl = (value) => normalizeFloorText(value) === "кварцвинил";
-
-const baseFilters = [
-  {
-    key: "form",
-    label: "Вид",
-    type: "select",
-    options: floorFormOptions,
-  },
-  {
-    key: "moistureresistance",
-    label: "Влагостойкость",
-    type: "select",
-    options: ["да", "нет"],
-  },
-  {
-    key: "substrate",
-    label: "Встроенная подложка",
-    type: "select",
-    options: ["да", "нет"],
-  },
-  {
-    key: "installation",
-    label: "Монтаж",
-    type: "select",
-    options: ["Клеится на основание", "Плавающий, замок", "Замковый"],
-  },
-  {
-    key: "format",
-    label: "Формат",
-    type: "select",
-    options: ["Плитка ", "палуба", "ёлочка"],
-  },
-  {
-    key: "surface",
-    label: "Поверхность",
-    type: "multiselect",
-    options: [
-      "матовая",
-      "полуматовая",
-      "глянцевая",
-      "текстурная",
-      "под дерево",
-      "под камень",
-    ],
-  },
-];
-
-const lamFilters = [
-  {
-    key: "class",
-    label: "Класс износостойкости",
-    type: "select",
-    options: ["31", "32", "33", "34", "42", "43", "53"],
-  },
-  {
-    key: "type",
-    label: "Тип планки",
-    type: "select",
-    options: ["1-полосный", "2-полосный", "3-полосный", "Мультиполосный"],
-  },
-];
-
-const quartzFilters = [
-  {
-    key: "structure",
-    label: "Тип кварцвинила",
-    type: "select",
-    options: [
-      "LVT(кварцвинил)",
-      "SPC(Каменно-полимерная плитка)",
-      "WPC(древесно-полимерная плитка)",
-    ],
-  },
-  {
-    key: "class",
-    label: "Класс износостойкости",
-    type: "select",
-    options: ["31", "32", "33", "34", "42", "43", "53"],
-  },
-];
 
 const {
   searchQuery,
@@ -142,17 +85,15 @@ const {
   pageSize: props.lockedForm ? 80 : 40,
   defaultFilters,
   normalize: normalizeFloorText,
-  autoResetEmptyState: !props.lockedForm,
+  autoResetEmptyState: false,
   onLoadError: (error) => console.error("floors loadMore error:", error),
   processProducts: ({ products, searchQuery, filters }) => {
     let arr = applySearch(products, searchQuery, normalizeFloorText);
     const selectedForm = props.lockedForm || filters.form;
-    const activeSimple = [
-      "moistureresistance",
-      "substrate",
-      "installation",
-      "format",
-    ];
+    const activeFilters = filtersForForm(selectedForm);
+    const activeSimple = activeFilters
+      .filter((filter) => filter.type === "select")
+      .map((filter) => filter.key);
 
     if (props.lockedForm) {
       arr = applySingleValueFilters(
@@ -165,9 +106,6 @@ const {
       activeSimple.unshift("form");
     }
 
-    if (isLaminate(selectedForm)) activeSimple.push("class", "type");
-    if (isQuartzVinyl(selectedForm)) activeSimple.push("class", "structure");
-
     arr = applySingleValueFilters(
       arr,
       filters,
@@ -175,12 +113,16 @@ const {
       normalizeFloorText
     );
 
-    arr = applyMultiValueFilter(
-      arr,
-      filters.surface,
-      "surface",
-      normalizeFloorText
-    );
+    activeFilters
+      .filter((filter) => filter.type === "multiselect")
+      .forEach((filter) => {
+        arr = applyMultiValueFilter(
+          arr,
+          filters[filter.key],
+          filter.key,
+          normalizeFloorText
+        );
+      });
 
     arr = applyShowroomAvailabilityFilter(
       arr,
@@ -193,30 +135,14 @@ const {
 });
 
 const selectedForm = computed(() => props.lockedForm || filterState.value.form);
-const visibleBaseFilters = computed(() =>
-  props.lockedForm
-    ? baseFilters.filter((filter) => filter.key !== "form")
-    : baseFilters
-);
-const canShowEmptyState = computed(() => !props.lockedForm || !hasMore.value);
+const canShowEmptyState = computed(() => !hasMore.value);
 
-const filtersConfig = computed(() => {
-  if (isLaminate(selectedForm.value))
-    return [
-      sortFilter,
-      showroomAvailabilityFilter,
-      ...visibleBaseFilters.value,
-      ...lamFilters,
-    ];
-  if (isQuartzVinyl(selectedForm.value))
-    return [
-      sortFilter,
-      showroomAvailabilityFilter,
-      ...visibleBaseFilters.value,
-      ...quartzFilters,
-    ];
-  return [sortFilter, showroomAvailabilityFilter, ...visibleBaseFilters.value];
-});
+const filtersConfig = computed(() => [
+  sortFilter,
+  showroomAvailabilityFilter,
+  ...(props.lockedForm || !formFilter ? [] : [formFilter]),
+  ...filtersForForm(selectedForm.value),
+]);
 
 watch(
   () => ({
@@ -226,7 +152,14 @@ watch(
     visibleCount: processed.value.length,
   }),
   ({ hasMore, loading, loadingMore, visibleCount }) => {
-    if (!props.lockedForm || loading || loadingMore || !hasMore || visibleCount) {
+    if (
+      !shouldLoadMoreForEmptyResult({
+        hasMore,
+        loading,
+        loadingMore,
+        visibleCount,
+      })
+    ) {
       return;
     }
 

@@ -29,9 +29,15 @@ const addBaseFields = computed(() => categoryFields[form.value.category] || []);
 const addFormField = computed(() =>
   addBaseFields.value.find((f) => f.key === "form")
 );
-const addFieldsRest = computed(() =>
-  selectFirst(addBaseFields.value.filter((f) => f.key !== "form"))
-);
+const addFieldsRest = computed(() => {
+  if (
+    form.value.category === "floors" &&
+    form.value.form === "инженерная доска"
+  ) {
+    return [];
+  }
+  return selectFirst(addBaseFields.value.filter((f) => f.key !== "form"));
+});
 const addFloorExtraTop = computed(() =>
   form.value.category === "floors"
     ? (floorFormFields[form.value.form] || []).filter(
